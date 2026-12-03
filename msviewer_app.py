@@ -638,6 +638,7 @@ class MSViewerWindow(QMainWindow):
         self._build_ui()
         self._build_menu()
         self._setup_shortcuts()
+        self.setAcceptDrops(True)   # 拖文件进窗口直接打开，见 dropEvent
         self._center_on_screen()
 
     def _setup_shortcuts(self):
@@ -736,6 +737,9 @@ class MSViewerWindow(QMainWindow):
         self.file_list = QListWidget()
         self.file_list.setMaximumHeight(110)
         self.file_list.setMinimumWidth(320)
+        # 列表和输入框默认会自己吃掉拖放（QLineEdit 会把文件路径当文本插进去），
+        # 关掉它们才能让拖放冒泡到主窗口的 dropEvent。
+        self.file_list.setAcceptDrops(False)
         self.file_list.setStyleSheet(f"""
             QListWidget {{ border:1px solid #ccc; background:white; outline:none; }}
             QListWidget::item {{ padding:4px 8px; border-bottom:1px solid #eee; }}
@@ -754,6 +758,9 @@ class MSViewerWindow(QMainWindow):
         self.mz_input = QLineEdit()
         self.mz_input.setPlaceholderText("如 146.9651（4 位小数）")
         self.mz_input.setMinimumWidth(150)
+        # QLineEdit 默认接受拖放，会把文件路径当文本粘进来（变成一个 m/z 错误值）。
+        # 关掉，让拖放交给主窗口处理成「打开文件」。
+        self.mz_input.setAcceptDrops(False)
         self.mz_input.returnPressed.connect(self._on_extract)
         pg.addWidget(self.mz_input, 0, 1)
 
@@ -1254,6 +1261,50 @@ class MSViewerWindow(QMainWindow):
         )
         if not paths:
             return
+        self.add_paths(paths)
+
+    # ---------------------------------------------------------- 拖拽打开
+    # README 上写了「直接把文件拖进窗口」，但之前并没有实现——用户照着做
+    # 会发现窗口毫无反应。Qt 的默认行为是忽略拖放，必须显式打开 acceptDrops
+    # 并实现 dragEnterEvent / dropEvent，两者缺一都会静默失败。
+    DRAG_EXTS = (".mzxml", ".mzml", ".raw", ".wiff")
+
+    def dragEnterEvent(self, event):
+        """只接受含质谱文件的拖放；其他类型直接拒绝，以免鼠标变成"可放下"却无反应。"""
+        if event.mimeData().hasUrls():
+            for url in event.mimeData().urls():
+                if url.toLocalFile().lower().endswith(self.DRAG_EXTS):
+                    event.acceptProposedAction()
+                    return
+        event.ignore()
+
+    def dragMoveEvent(self, event):
+        # 不给这个实现，某些平台（Windows 上拖过子控件时）会在 enter 之后又收回。
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dropEvent(self, event):
+        paths = [u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()]
+        paths = [p for p in paths if p.lower().endswith(self.DRAG_EXTS)]
+        if not paths:
+            event.ignore()
+            return
+        event.acceptProposedAction()
+        self.add_paths(paths)
+
+    def add_paths(self, paths: list[str]):
+        """把一批文件路径加进列表并决定先看哪个。
+
+        从「添加文件…」和拖放两条路共用，逻辑只写一遍——否则两边迟早不一致
+        （比如一边处理了 raw、另一边忘了）。
+
+        进来先 normpath：QFileDialog 给的是反斜杠，拖放给的 toLocalFile()
+        是正斜杠。_add_file_item 按字符串判重，不统一的话同一个文件
+        用两种方式各加一次，列表里会出现两条一模一样的。
+        """
+        paths = [os.path.normpath(p) for p in paths]
 
         raw_like = [p for p in paths if p.lower().endswith((".raw", ".wiff"))]
         direct = [p for p in paths if p.lower().endswith((".mzxml", ".mzml"))]

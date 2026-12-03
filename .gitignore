@@ -27,4 +27,5 @@ MSViewer_debug.exe
 
 # 测试输出
 docs/_export_test/
+docs/_e2e_out/
 *.docx

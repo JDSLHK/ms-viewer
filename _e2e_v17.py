@@ -24,7 +24,9 @@ import mscore
 import msviewer_app as M
 
 DEMO = os.path.join(ROOT, "examples", "demo_positive_mode.mzXML")
-OUT = os.path.join(ROOT, "docs", "screenshots")
+# 测试产物别写进 docs/screenshots —— 那是要提交的文档配图目录。
+# 之前就是这里把一堆孤儿截图塞进仓库的。docs/_e2e_out 已被 .gitignore 忽略。
+OUT = os.path.join(ROOT, "docs", "_e2e_out")
 os.makedirs(OUT, exist_ok=True)
 
 OK, FAIL = [], []
