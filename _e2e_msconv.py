@@ -7,8 +7,10 @@ from PySide6.QtCore import QTimer
 app = QApplication([])
 import msviewer_app as M
 
-DATA = r"E:/temp_mzxml/RA270_YAS202609280004-1/ZB02145706_POS.mzXML"
-OUT = os.path.join(ROOT, "docs", "screenshots")
+DATA = r"E:/temp_mzxml/RA270_YAS202609280004-1/SR_1_POS.mzXML"
+# 别写进 docs/screenshots（文档配图目录），写进被 .gitignore 忽略的临时目录
+OUT = os.path.join(ROOT, "docs", "_e2e_out")
+os.makedirs(OUT, exist_ok=True)
 w = M.MSViewerWindow(); w.resize(1500, 900); w.show()
 OK = []
 def chk(n, c, d=""):

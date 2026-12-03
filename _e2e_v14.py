@@ -28,7 +28,7 @@ import msviewer_app as M
 sys.excepthook = lambda t, v, tb: (
     print("!!! 未捕获异常"), traceback.print_exception(t, v, tb), sys.stdout.flush())
 
-DATA = r"E:\temp_mzxml\RA270_YAS202609280004-1\ZB02145706_POS.mzXML"
+DATA = r"E:\temp_mzxml\RA270_YAS202609280004-1\SR_1_POS.mzXML"
 
 print("数据:", os.path.basename(DATA),
       f"{os.path.getsize(DATA)/1024/1024:.0f} MB", flush=True)

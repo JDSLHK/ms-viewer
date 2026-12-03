@@ -8,7 +8,7 @@ app = QApplication([])
 import msviewer_app as M
 import mscore
 
-DATA = r"E:/temp_mzxml/RA270_YAS202609280004-1/ZB02145706_POS.mzXML"
+DATA = r"E:/temp_mzxml/RA270_YAS202609280004-1/SR_1_POS.mzXML"
 OUT = os.path.join(ROOT, "docs", "_export_test")
 os.makedirs(OUT, exist_ok=True)
 w = M.MSViewerWindow(); w.resize(1500, 950); w.show()
