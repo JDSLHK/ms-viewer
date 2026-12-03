@@ -26,7 +26,7 @@ app = QApplication.instance() or QApplication([])
 import mscore
 import msviewer_app as M
 
-DEMO = os.path.join(ROOT, "examples", "demo_QC_subset.mzXML")
+DEMO = os.path.join(ROOT, "examples", "demo_positive_mode.mzXML")
 
 OK, FAIL = [], []
 

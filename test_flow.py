@@ -17,7 +17,7 @@ os.environ.setdefault("QT_API", "pyside6")
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QTimer
 
-DEMO = os.path.join(ROOT, "examples", "demo_QC_subset.mzXML")
+DEMO = os.path.join(ROOT, "examples", "demo_positive_mode.mzXML")
 
 import msviewer_app
 from msviewer_app import MSViewerWindow, _ms_file_is_complete

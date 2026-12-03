@@ -19,7 +19,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 os.environ.setdefault("QT_API", "pyside6")
 
-DEMO = os.path.join(ROOT, "examples", "demo_QC_subset.mzXML")
+DEMO = os.path.join(ROOT, "examples", "demo_positive_mode.mzXML")
 
 PASS = 0
 FAIL = 0

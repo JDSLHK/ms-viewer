@@ -8,7 +8,7 @@ gen_demo.py - 从真实 mzXML 抽取匿名化 demo 数据
     python gen_demo.py <源 mzXML> [输出路径]
 
 例：
-    python gen_demo.py D:\\data\\myrun.mzXML examples/demo_QC_subset.mzXML
+    python gen_demo.py D:\\data\\myrun.mzXML examples/demo_positive_mode.mzXML
 
 源路径请从命令行传，不要写死在源码里 —— 硬编码的绝对路径会泄露你的
 磁盘结构，文件名里还可能带着真实样品编号。
@@ -35,8 +35,8 @@ def parse_args():
         description="从真实 mzXML 抽取匿名化 demo 子集")
     ap.add_argument("src", help="源 mzXML 文件路径")
     ap.add_argument("dst", nargs="?",
-                    default=os.path.join("examples", "demo_QC_subset.mzXML"),
-                    help="输出路径（默认 examples/demo_QC_subset.mzXML）")
+                    default=os.path.join("examples", "demo_positive_mode.mzXML"),
+                    help="输出路径（默认 examples/demo_positive_mode.mzXML）")
     return ap.parse_args()
 
 
@@ -105,7 +105,7 @@ def main():
     lines.append('       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"')
     lines.append('       xsi:schemaLocation="http://sashimi.sourceforge.net/schema_revision/mzXML_3.2 http://sashimi.sourceforge.net/schema_revision/mzXML_3.2/mzXML_idx_3.2.xsd">')
     lines.append(f'  <msRun scanCount="{len(scans)}" startTime="PT0S" endTime="PT720S">')
-    lines.append('    <parentFile fileName="file:///demo_QC_subset.raw"')
+    lines.append('    <parentFile fileName="file:///demo_positive_mode.raw"')
     lines.append('                fileType="RAWData"/>')
     lines.append('    <msInstrument msInstrumentID="1">')
     lines.append('      <msManufacturer category="msManufacturer" value="Demo Instrument"/>')
