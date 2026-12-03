@@ -1,56 +1,64 @@
 ## MS Viewer v1.7
 
-BPC / XIC / MS2 三合一质谱数据查看器。Windows 免安装，下载 `MSViewer.exe` 双击即用，不需要装 Python。
+在 Windows 上双击就能看 LC-MS 数据的免费小工具。
 
-### 这个版本能做什么
+不用装 Xcalibur，不用买授权，不用学工作站。拖一个文件进去，输个 m/z，出峰、出二级谱。
 
-- **一次解析建索引**：200 MB / 1190 万峰的 mzXML 解析约 5 秒，之后换任意 m/z 提 XIC 约 **30 毫秒**
-- **点色谱图看二级谱**：在 XIC 上点任意位置，下图立刻出对应 RT 的 MS2；同一 m/z 有多张时用 `◀ ▶` 切换，上图红线跟着移动
-- **QC 叠图**：Stack（每样本一条子图，各自归一化）/ Overlay（同一根轴上叠多条），可关掉归一化看绝对强度
-- **导出**：谱图存 PNG；peak list 存 txt / csv / mgf / msp（MGF 可直导 GNPS / MS-DIAL / Sirius，已验证 `pyteomics.mgf.read()` 可解析）
-
-### 本版修复
-
-- **切到「QC 叠图」立即出图**。以前必须先点一下文件列表才有反应——因为切换模式没有接重绘，而且添加多个文件时只有第一个被解析，其余只挂在列表里。现在切过去会自动把剩余文件串行补加载，边加载边画（实测 3 份 22 MB 文件 1.6 秒补齐）
-- **新增 Overlay 叠图**。之前只有 Stack，现在两种画法可切换，另有「归一化到基峰 100%」开关
-- **横坐标严格按实际采集时间**。左端固定 0、右端 = 实测最大 RT + 2% 余量，**不写死 12 / 20 min**。5 min 小分子梯度和 60 min 蛋白组出来就是各自的真实比例
-- 叠图配色改为按下标取 `tab10`（原来用 `linspace` 采样，3 个文件拿到蓝/棕/青，蓝青几乎分不清）
-- 曲线高度重合时补一句提示，避免误以为「只画了一条」
-- 启动脚本不再写死开发机的 Python 路径，改为自动探测
-
-### 关于 msconvert（重要）
-
-本 Release **不包含** ProteoWizard / msconvert。
-
-- 打开 `.mzXML` / `.mzML` → **完全不需要**，所有功能都能用
-- 要直接读 `.raw` / `.wiff` → 需要自己装一次
-
-**为什么不自带**：msconvert 读 raw/wiff 依赖 Thermo `RawFileReader`、SCIEX `Clearcore`、Bruker `CXT` 等**厂商专有 SDK**，这些库的条款比 Apache 2.0 严格得多，不允许二次分发。Skyline、MS-DIAL、OpenMS 也都是让用户自己装。
-
-**怎么装**：去官方下载页 <https://www.proteowizard.org/download.html>，选 Windows 64-bit 的 `.msi`，一路下一步。装完打开本软件，左上角徽章会自动变绿；如果是红的，点它指定 `msconvert.exe` 即可（路径会记住，下次不用再设）。
-
-详细步骤（含无管理员权限的情况）见 README 的「安装 msconvert」章节。
-
-### 文件
+### 下载哪个
 
 | 文件 | 说明 |
-|------|------|
-| `MSViewer.exe` | 主程序，118,079,815 字节（112.6 MB），免安装 |
+|---|---|
+| `MSViewer.exe` | **主程序**，112 MB，双击就能用，不用装 Python |
+| `demo_positive_mode.mzXML` | 演示数据（13 MB），拿它先试软件 |
+| `demo_positive_mode.raw` | 同一份演示数据的 Thermo raw（99 MB），想试 raw 转换就下这个 |
 | `MD5.txt` | 校验值 |
 
-```
-md5   91c4f0d8f65d33c04124b324747084e9
-```
+**只是想看数据** → 下 exe + mzXML 就够了。
+
+**手上是 .raw 文件** → 还需要装一个免费工具 ProteoWizard，见下面。
+
+### 先试一下
+
+打开软件，把 `demo_positive_mode.mzXML` 拖进去，在「目标 m/z」输 **132.1025**，点「提取 XIC」。
+
+你应该在 **4.0 min** 附近看到一个清晰的峰。点那个峰，下面会出二级谱，主碎片在 **86.0965**。
+
+这是亮氨酸/异亮氨酸的特征离子。
+
+### 如果我的文件是 .raw / .wiff
+
+这类是仪器厂家的原始格式，需要一个免费工具 **ProteoWizard（msconvert）** 先转一下。本程序**不包含**它。
+
+| 文件 | 需要装吗 |
+|---|---|
+| `.mzXML` / `.mzML` | ❌ 不需要，直接打开 |
+| `.raw` / `.wiff` | ✅ 需要，装一次就行 |
+
+**怎么装：**
+
+1. 打开官方下载页：**<https://www.proteowizard.org/download.html>**
+2. 选 **Windows 64-bit** 的安装包（`ProteoWizard_3.0.xxxxx-x64.msi`）
+3. 双击 `.msi`，一路下一步
+4. 装完重新打开 MS Viewer，看左上角：绿徽章 → 好了；红徽章 → 点它选中 `msconvert.exe`
+
+选过一次就记住，以后不用再设。
+
+**为什么不自带**：msconvert 读 raw/wiff 依赖 Thermo `RawFileReader`、SCIEX `Clearcore`、Bruker `CXT` 等厂家专有 SDK，这些库禁止二次分发。你自己去官网装，就是许可条款里的 "end-user"，只需同意厂家条款。Skyline、MS-DIAL、OpenMS 也都这么做。
 
 ### 系统要求
 
-Windows 10 / 11 64-bit。已在 Windows 10 Pro (1920×1080) 实测。
+Windows 10 / 11 64-bit。
 
-### 首次运行可能遇到
+第一次打开可能提示"已保护你的电脑"——点**更多信息 → 仍要运行**。这是因为 exe 没做代码签名（要花钱买证书），不是有毒。
 
-Windows SmartScreen 会拦一次（exe 没做代码签名）——点「更多信息」→「仍要运行」。
-部分杀软会对 PyInstaller 打的包报启发式告警，加白名单即可。
+### 这个工具做什么、不做什么
+
+**做**：看 BPC、提任意 m/z 的 XIC、点峰看二级谱、多样本叠图对比、存图、导出 peak list（txt/csv/mgf/msp）。
+
+**不做**：峰积分、定量、统计分析。要这些请用 MultiQuant / Skyline。
+
+它存在的意义是：让你在不想开重型软件的场合，两秒钟看到数据长什么样。
 
 ---
 
-有问题请到 [Issues](https://github.com/JDSLHK/ms-viewer/issues) 反馈，附上软件版本、文件格式和报错截图。
+完整使用说明见 [README](https://github.com/JDSLHK/ms-viewer#ms-viewer)。
