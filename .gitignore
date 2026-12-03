@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+!MSViewer.spec
+!MSViewer_debug.spec
+.venv/
+venv/
+*.log
+
+# 演示数据保留，原始数据不入库
+*.raw
+*.wiff
+!examples/*.mzXML
+
+# 临时诊断产物
+window_probe.*
+placement_log.json
+dbg*.log
+exe_*.log
+shot_*.png
+
+# 打包产物：走 GitHub Releases，不进仓库（118MB）
+MSViewer.exe
+MSViewer_debug.exe
+
+# 测试输出
+docs/_export_test/
+*.docx
